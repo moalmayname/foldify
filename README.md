@@ -4,8 +4,15 @@ Foldify automatically discovers all installed apps on your Android device and or
 
 ## Download APK
 
-- **[Download Foldify-v1.0.0.apk](https://github.com/moalmayname/foldify/raw/main/releases/Foldify-v1.0.0.apk)** (Android 8.0 / API 26+)
-- Also available directly inside this repository at [`releases/Foldify-v1.0.0.apk`](releases/Foldify-v1.0.0.apk).
+- **[Download Foldify-v1.1.0.apk](https://github.com/moalmayname/foldify/raw/main/releases/Foldify-v1.1.0.apk)** (Latest — includes **Motorola / Stock Launcher Real Home Screen Auto-Organizer**, Android 8.0 / API 26+)
+- Also available directly inside this repository at [`releases/Foldify-v1.1.0.apk`](releases/Foldify-v1.1.0.apk).
+
+## Real Home Screen Auto-Organizer (Motorola / Launcher3 — Zero Duplicates)
+
+1. Open **Foldify** and tap **Organize Real Home Screen** at the top.
+2. On Android 13+, tap **1. App Info** → top-right `⋮` menu → **Allow restricted settings** (required once for sideloaded APKs).
+3. Tap **2. Accessibility** → enable **Foldify Home Auto-Organizer**.
+4. Tap **Preview Scan** first to inspect what Foldify sees on your Motorola home pages without moving anything, then tap **Organize Now** to automatically drag loose apps directly into real named Motorola folders so the loose icons disappear!
 
 ## Key Features
 

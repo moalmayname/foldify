@@ -4,4 +4,7 @@
     <string name="widget_name">Smart App Folder</string>
     <string name="widget_description">Displays an auto-organized app folder directly on your home screen.</string>
     <string name="widget_empty">No apps in this folder yet</string>
+    <string name="accessibility_service_label">Foldify Home Auto-Organizer</string>
+    <string name="accessibility_service_summary">Automatically drags loose home screen apps into real category folders on your stock launcher.</string>
+    <string name="accessibility_service_description">Foldify uses Accessibility only when you tap "Organize Home Screen" to read app icon positions on your Motorola/stock launcher and drag apps of the same type directly into real folders so loose duplicates disappear. Foldify never reads passwords, messages, or other apps.</string>
 </resources>

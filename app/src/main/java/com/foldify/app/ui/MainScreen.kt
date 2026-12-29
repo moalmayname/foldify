@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
@@ -32,6 +33,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.AddToHomeScreen
 import androidx.compose.material.icons.rounded.AutoFixHigh
+import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Edit
@@ -63,6 +65,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -99,7 +102,10 @@ private enum class HomeFilter {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MainScreen(repository: FolderRepository) {
+fun MainScreen(
+    repository: FolderRepository,
+    openHomeOrganizerTick: Int = 0,
+) {
     val context = LocalContext.current
     val state by repository.state.collectAsState()
     val scanner = repository.scanner
@@ -107,6 +113,14 @@ fun MainScreen(repository: FolderRepository) {
     var searchQuery by remember { mutableStateOf("") }
     var activeFilter by remember { mutableStateOf(HomeFilter.FOLDERS) }
     var openedFolderId by remember { mutableStateOf<String?>(null) }
+    var showHomeOrganizer by remember { mutableStateOf(false) }
+
+    LaunchedEffect(openHomeOrganizerTick) {
+        if (openHomeOrganizerTick > 0) {
+            openedFolderId = null
+            showHomeOrganizer = true
+        }
+    }
 
     var showOverflowMenu by remember { mutableStateOf(false) }
     var showCreateFolderDialog by remember { mutableStateOf(false) }
@@ -123,9 +137,13 @@ fun MainScreen(repository: FolderRepository) {
         state.resolvedFolders.find { it.folder.id == openedFolderId }
     }
 
-    // Handle back press when inside a folder detail view
-    BackHandler(enabled = openedFolder != null) {
-        openedFolderId = null
+    // Handle back press when inside sub-screens
+    BackHandler(enabled = openedFolder != null || showHomeOrganizer) {
+        if (showHomeOrganizer) {
+            showHomeOrganizer = false
+        } else {
+            openedFolderId = null
+        }
     }
 
     val folderNameByPackage = remember(state.resolvedFolders) {
@@ -144,6 +162,11 @@ fun MainScreen(repository: FolderRepository) {
             else "Your current launcher doesn't support pinned shortcuts. Try adding the Foldify widget instead.",
             Toast.LENGTH_SHORT,
         ).show()
+    }
+
+    if (showHomeOrganizer) {
+        HomeOrganizerScreen(onBack = { showHomeOrganizer = false })
+        return
     }
 
     AnimatedContent(targetState = openedFolder, label = "folder_navigation") { activeFolder ->
@@ -179,6 +202,13 @@ fun MainScreen(repository: FolderRepository) {
                             }
                         },
                         actions = {
+                            IconButton(onClick = { showHomeOrganizer = true }) {
+                                Icon(
+                                    imageVector = Icons.Rounded.AutoFixHigh,
+                                    contentDescription = "Auto-organize real Home Screen",
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                             IconButton(onClick = { showPinFoldersDialog = true }) {
                                 Icon(
                                     imageVector = Icons.Rounded.AddToHomeScreen,
@@ -196,7 +226,15 @@ fun MainScreen(repository: FolderRepository) {
                                 onDismissRequest = { showOverflowMenu = false },
                             ) {
                                 DropdownMenuItem(
-                                    text = { Text("Pin folders to home screen") },
+                                    text = { Text("Auto-organize real Home Screen") },
+                                    leadingIcon = { Icon(Icons.Rounded.AutoFixHigh, null) },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        showHomeOrganizer = true
+                                    },
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Pin folder shortcuts") },
                                     leadingIcon = { Icon(Icons.Rounded.AddToHomeScreen, null) },
                                     onClick = {
                                         showOverflowMenu = false
@@ -374,6 +412,57 @@ fun MainScreen(repository: FolderRepository) {
                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                     verticalArrangement = Arrangement.spacedBy(12.dp),
                                 ) {
+                                    item(span = { GridItemSpan(2) }) {
+                                        ElevatedCard(
+                                            onClick = { showHomeOrganizer = true },
+                                            shape = RoundedCornerShape(22.dp),
+                                            colors = CardDefaults.elevatedCardColors(
+                                                containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                            ),
+                                            modifier = Modifier.fillMaxWidth(),
+                                        ) {
+                                            Row(
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .padding(horizontal = 16.dp, vertical = 14.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .size(40.dp)
+                                                        .clip(RoundedCornerShape(12.dp))
+                                                        .background(MaterialTheme.colorScheme.primary),
+                                                    contentAlignment = Alignment.Center,
+                                                ) {
+                                                    Icon(
+                                                        imageVector = Icons.Rounded.AutoFixHigh,
+                                                        contentDescription = null,
+                                                        tint = MaterialTheme.colorScheme.onPrimary,
+                                                        modifier = Modifier.size(22.dp),
+                                                    )
+                                                }
+                                                Spacer(modifier = Modifier.width(12.dp))
+                                                Column(modifier = Modifier.weight(1f)) {
+                                                    Text(
+                                                        text = "Organize Real Home Screen",
+                                                        style = MaterialTheme.typography.titleSmall,
+                                                        fontWeight = FontWeight.Bold,
+                                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                    )
+                                                    Text(
+                                                        text = "Move real apps directly into Motorola folders (no duplicates)",
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f),
+                                                    )
+                                                }
+                                                Icon(
+                                                    imageVector = Icons.Rounded.ChevronRight,
+                                                    contentDescription = null,
+                                                    tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                                )
+                                            }
+                                        }
+                                    }
                                     items(state.resolvedFolders, key = { it.folder.id }) { resolved ->
                                         FolderGridCard(
                                             resolved = resolved,
