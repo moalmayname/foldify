@@ -2,6 +2,11 @@
 
 Foldify automatically discovers all installed apps on your Android device and organizes them by type into clean, ready-to-use folders—**without replacing your existing phone launcher**.
 
+## Download APK
+
+- **[Download Foldify-v1.0.0.apk](https://github.com/moalmayname/foldify/raw/main/releases/Foldify-v1.0.0.apk)** (Android 8.0 / API 26+)
+- Also available directly inside this repository at [`releases/Foldify-v1.0.0.apk`](releases/Foldify-v1.0.0.apk).
+
 ## Key Features
 
 - **Instant Automatic App Categorization** (`AppCategorizer`):
