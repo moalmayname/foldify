@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Foldify</string>
+    <string name="widget_name">Smart App Folder</string>
+    <string name="widget_description">Displays an auto-organized app folder directly on your home screen.</string>
+    <string name="widget_empty">No apps in this folder yet</string>
+</resources>
