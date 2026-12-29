@@ -76,6 +76,10 @@ data class FolderConfigState(
     val manualAssignments: Map<String, String> = emptyMap(),
     val hiddenPackages: Set<String> = emptySet(),
     val pinnedPackages: Set<String> = emptySet(),
+    val dockPackages: List<String> = emptyList(),
+    val dockCustomized: Boolean = false,
+    val hideDockAppsFromFolders: Boolean = true,
+    val folderColumns: Int = 3,
 )
 
 data class ResolvedFolder(

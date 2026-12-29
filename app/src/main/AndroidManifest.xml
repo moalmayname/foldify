@@ -10,7 +10,6 @@
     <!-- Allows uninstall shortcut from app long-press menu -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 
-    <!-- Fallback package query declaration -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -25,20 +24,25 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.Foldify">
+        android:theme="@style/Theme.Foldify.Wallpaper">
 
-        <!-- Main Smart Folder Manager Activity (NOT a launcher replacement) -->
+        <!-- Foldify Clean Auto-Folder Home Screen (supports both Default Home Screen & regular app launch) -->
         <activity
             android:name=".MainActivity"
+            android:clearTaskOnLaunch="true"
             android:exported="true"
-            android:theme="@style/Theme.Foldify">
+            android:launchMode="singleTask"
+            android:stateNotNeeded="true"
+            android:theme="@style/Theme.Foldify.Wallpaper">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
         </activity>
 
-        <!-- Floating Folder Popup launched from Pinned Home Screen Folder Icons -->
+        <!-- Floating Folder Popup for optional pinned shortcuts or widget headers -->
         <activity
             android:name=".FolderPopupActivity"
             android:exported="true"
@@ -77,13 +81,12 @@
                 android:resource="@xml/folder_widget_info" />
         </receiver>
 
-        <!-- RemoteViewsService supplying the scrollable app grid for the home screen folder widget -->
         <service
             android:name=".widget.FolderWidgetService"
             android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
 
-        <!-- Auto-sort newly installed or uninstalled apps -->
+        <!-- Auto-sort newly installed or uninstalled apps immediately -->
         <receiver
             android:name=".receiver.PackageChangeReceiver"
             android:exported="true">
@@ -94,18 +97,5 @@
                 <data android:scheme="package" />
             </intent-filter>
         </receiver>
-        <!-- Experimental Stock Launcher (Motorola / Launcher3) Accessibility Auto-Organizer -->
-        <service
-            android:name=".accessibility.HomeScreenAccessibilityService"
-            android:exported="true"
-            android:label="@string/accessibility_service_label"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/accessibility_service_config" />
-        </service>
     </application>
 </manifest>

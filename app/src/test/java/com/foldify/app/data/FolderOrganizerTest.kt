@@ -91,4 +91,25 @@ class FolderOrganizerTest {
         val media = resolved.first { it.folder.id == AppCategory.MEDIA.folderId }
         assertEquals(listOf("Spotify"), media.apps.map { it.label })
     }
+
+    @Test
+    fun dockAppsAreExcludedFromFoldersForZeroDuplicates() {
+        val apps = sampleApps + listOf(
+            InstalledApp("com.google.android.dialer", "Phone"),
+            InstalledApp("com.android.chrome", "Chrome"),
+            InstalledApp("com.motorola.camera3", "Camera"),
+        )
+        val config = FolderConfigState(hideDockAppsFromFolders = true)
+        val dockApps = FolderOrganizer.resolveDockApps(apps, config)
+        val dockPkgs = dockApps.map { it.packageName }.toSet()
+
+        assertTrue("com.google.android.dialer" in dockPkgs)
+        assertTrue("com.android.chrome" in dockPkgs)
+        assertTrue("com.motorola.camera3" in dockPkgs)
+
+        val folders = FolderOrganizer.resolveFolders(apps, config, excludePackages = dockPkgs)
+        val allFolderPkgs = folders.flatMap { it.apps }.map { it.packageName }.toSet()
+        // Zero overlap between dock apps and folder apps!
+        assertTrue(allFolderPkgs.intersect(dockPkgs).isEmpty())
+    }
 }

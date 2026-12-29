@@ -1,56 +1,49 @@
 package com.foldify.app
 
-import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
-import com.foldify.app.accessibility.HomeOrganizerController
 import com.foldify.app.shortcut.FolderShortcutManager
 import com.foldify.app.ui.MainScreen
+import com.foldify.app.ui.isFoldifyDefaultHome
 import com.foldify.app.ui.theme.FoldifyTheme
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 class MainActivity : ComponentActivity() {
 
-    private var openHomeOrganizerTick by mutableIntStateOf(0)
+    private var isDefaultHome by mutableStateOf(false)
 
     private val app: FoldifyApplication
         get() = application as FoldifyApplication
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-
-        if (intent?.getBooleanExtra(HomeOrganizerController.EXTRA_OPEN_HOME_ORGANIZER, false) == true) {
-            openHomeOrganizerTick++
-        }
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+        )
+        isDefaultHome = isFoldifyDefaultHome(this)
 
         setContent {
             FoldifyTheme {
                 MainScreen(
                     repository = app.repository,
-                    openHomeOrganizerTick = openHomeOrganizerTick,
+                    isDefaultHome = isDefaultHome,
                 )
             }
         }
     }
 
-    override fun onNewIntent(intent: Intent) {
-        super.onNewIntent(intent)
-        setIntent(intent)
-        if (intent.getBooleanExtra(HomeOrganizerController.EXTRA_OPEN_HOME_ORGANIZER, false)) {
-            openHomeOrganizerTick++
-        }
-    }
-
     override fun onResume() {
         super.onResume()
+        isDefaultHome = isFoldifyDefaultHome(this)
         lifecycleScope.launch(Dispatchers.IO) {
             val snapshot = app.repository.refreshNow()
             FolderShortcutManager.syncDynamicShortcuts(

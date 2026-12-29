@@ -97,4 +97,24 @@ class AppCategorizerTest {
         )
         assertEquals(AppCategory.OTHER, AppCategorizer.classify(unknownUserApp))
     }
+
+    @Test
+    fun classifiesArabicMotorolaAndRegionalApps() {
+        assertEquals(
+            AppCategory.FINANCE,
+            AppCategorizer.classify(InstalledApp("com.local.wallet", "محفظة جوالي")),
+        )
+        assertEquals(
+            AppCategory.READING_NEWS,
+            AppCategorizer.classify(InstalledApp("com.islamic.app", "القرآن الكريم")),
+        )
+        assertEquals(
+            AppCategory.PHOTO_DESIGN,
+            AppCategorizer.classify(InstalledApp("com.motorola.camera3", "Camera")),
+        )
+        assertEquals(
+            AppCategory.TRAVEL_MAPS,
+            AppCategorizer.classify(InstalledApp("com.motorola.timeweatherwidget", "الطقس")),
+        )
+    }
 }

@@ -9,9 +9,45 @@ import java.util.UUID
 
 /**
  * Pure domain engine that merges live installed apps with saved folder configuration,
- * automatically organizing every app by category while respecting manual user overrides.
+ * automatically organizing every app by category while ensuring zero duplicates between
+ * the bottom dock and the folder grid.
  */
 object FolderOrganizer {
+
+    const val MAX_DOCK_APPS = 5
+
+    private val defaultDockGroups: List<List<String>> = listOf(
+        // Slot 1: Phone / Dialer
+        listOf(
+            "com.google.android.dialer",
+            "com.android.dialer",
+            "com.samsung.android.dialer",
+            "com.motorola.dialer",
+        ),
+        // Slot 2: Messages / SMS
+        listOf(
+            "com.google.android.apps.messaging",
+            "com.android.mms",
+            "com.samsung.android.messaging",
+        ),
+        // Slot 3: Browser
+        listOf(
+            "com.android.chrome",
+            "org.mozilla.firefox",
+            "com.brave.browser",
+            "com.opera.browser",
+            "com.microsoft.emmx",
+        ),
+        // Slot 4: Camera
+        listOf(
+            "com.motorola.camera3",
+            "com.motorola.camera2",
+            "com.motorola.cameraone",
+            "com.google.android.GoogleCamera",
+            "com.android.camera2",
+            "com.sec.android.app.camera",
+        ),
+    )
 
     fun ensureDefaultFolders(config: FolderConfigState): FolderConfigState {
         val existingIds = config.folders.map { it.id }.toSet()
@@ -26,9 +62,54 @@ object FolderOrganizer {
         }
     }
 
+    /**
+     * Resolves the 4–5 apps shown in the bottom Home Screen dock.
+     * Auto-picks Phone, Messages, Browser, and Camera until the user customizes the dock.
+     */
+    fun resolveDockApps(
+        installedApps: List<InstalledApp>,
+        config: FolderConfigState,
+    ): List<InstalledApp> {
+        val byPackage = installedApps.associateBy { it.packageName }
+        if (config.dockCustomized) {
+            return config.dockPackages
+                .filter { it !in config.hiddenPackages }
+                .mapNotNull { byPackage[it] }
+                .take(MAX_DOCK_APPS)
+        }
+
+        val picked = mutableListOf<InstalledApp>()
+        val pickedPkgs = HashSet<String>()
+
+        for (candidates in defaultDockGroups) {
+            val match = candidates.firstNotNullOfOrNull { pkg ->
+                byPackage[pkg]?.takeIf { it.packageName !in config.hiddenPackages }
+            }
+            if (match != null && pickedPkgs.add(match.packageName)) {
+                picked.add(match)
+            }
+        }
+
+        // Also try matching Motorola/OEM camera by prefix if exact slot 4 wasn't found
+        if (picked.size < 4) {
+            val motoCam = installedApps.firstOrNull { app ->
+                app.packageName !in pickedPkgs &&
+                    app.packageName !in config.hiddenPackages &&
+                    (app.packageName.startsWith("com.motorola.camera") ||
+                        app.packageName.contains("camera", ignoreCase = true))
+            }
+            if (motoCam != null && pickedPkgs.add(motoCam.packageName)) {
+                picked.add(motoCam)
+            }
+        }
+
+        return picked.take(MAX_DOCK_APPS)
+    }
+
     fun resolveFolders(
         installedApps: List<InstalledApp>,
         rawConfig: FolderConfigState,
+        excludePackages: Set<String> = emptySet(),
     ): List<ResolvedFolder> {
         val config = ensureDefaultFolders(rawConfig)
         val foldersById = config.folders.associateBy { it.id }
@@ -39,6 +120,7 @@ object FolderOrganizer {
 
         for (app in installedApps) {
             if (app.packageName in config.hiddenPackages) continue
+            if (app.packageName in excludePackages) continue
 
             val manualFolderId = config.manualAssignments[app.packageName]
             val targetFolderId = if (manualFolderId != null && manualFolderId in foldersById) {
@@ -59,7 +141,6 @@ object FolderOrganizer {
                         compareByDescending<InstalledApp> { it.packageName in pinned }
                             .thenBy { it.label.lowercase() }
                     )
-                // Show non-empty folders and any user-created custom folders
                 if (apps.isNotEmpty() || !folder.isSystemCategory) {
                     ResolvedFolder(folder = folder, apps = apps)
                 } else {
@@ -91,6 +172,32 @@ object FolderOrganizer {
         )
     }
 
+    fun toggleDock(
+        config: FolderConfigState,
+        installedApps: List<InstalledApp>,
+        packageName: String,
+    ): FolderConfigState {
+        val currentDock = resolveDockApps(installedApps, config).map { it.packageName }
+        val updatedDock = if (packageName in currentDock) {
+            currentDock.filterNot { it == packageName }
+        } else {
+            (currentDock + packageName).takeLast(MAX_DOCK_APPS)
+        }
+        return config.copy(
+            dockPackages = updatedDock,
+            dockCustomized = true,
+            hiddenPackages = config.hiddenPackages - packageName,
+        )
+    }
+
+    fun setHideDockFromFolders(config: FolderConfigState, hide: Boolean): FolderConfigState {
+        return config.copy(hideDockAppsFromFolders = hide)
+    }
+
+    fun setFolderColumns(config: FolderConfigState, columns: Int): FolderConfigState {
+        return config.copy(folderColumns = columns.coerceIn(2, 3))
+    }
+
     fun togglePin(config: FolderConfigState, packageName: String): FolderConfigState {
         val updated = if (packageName in config.pinnedPackages) {
             config.pinnedPackages - packageName
@@ -104,6 +211,7 @@ object FolderOrganizer {
         return config.copy(
             hiddenPackages = config.hiddenPackages + packageName,
             pinnedPackages = config.pinnedPackages - packageName,
+            dockPackages = config.dockPackages.filterNot { it == packageName },
         )
     }
 
@@ -126,7 +234,6 @@ object FolderOrganizer {
             colorHex = colorHex,
             iconKey = iconKey,
             isSystemCategory = false,
-            // Place custom folders near the top so users see them immediately
             sortOrder = minOrder - 1,
         )
         return config.copy(folders = listOf(newFolder) + config.folders) to newFolder
@@ -166,6 +273,8 @@ object FolderOrganizer {
             folders = AppCategory.entries.map { it.toDefaultFolder() } +
                 config.folders.filterNot { it.isSystemCategory },
             manualAssignments = emptyMap(),
+            dockCustomized = false,
+            dockPackages = emptyList(),
         )
     }
 }

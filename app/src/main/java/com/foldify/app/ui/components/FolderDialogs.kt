@@ -196,9 +196,11 @@ fun AppActionSheet(
     app: InstalledApp,
     scanner: InstalledAppScanner,
     isPinned: Boolean,
+    isInDock: Boolean,
     onDismiss: () -> Unit,
     onLaunch: () -> Unit,
     onMoveToFolder: () -> Unit,
+    onToggleDock: () -> Unit,
     onTogglePin: () -> Unit,
     onOpenAppInfo: () -> Unit,
     onHideApp: () -> Unit,
@@ -248,7 +250,14 @@ fun AppActionSheet(
             )
             ListItem(
                 headlineContent = {
-                    Text(if (isPinned) "Remove from Favorites" else "Pin to Favorites")
+                    Text(if (isInDock) "Remove from Bottom Dock" else "Pin to Bottom Dock")
+                },
+                leadingContent = { Icon(Icons.Rounded.AddToHomeScreen, contentDescription = null) },
+                modifier = Modifier.clickable { onToggleDock(); onDismiss() },
+            )
+            ListItem(
+                headlineContent = {
+                    Text(if (isPinned) "Unpin from top of folder" else "Pin to top of folder")
                 },
                 leadingContent = { Icon(Icons.Rounded.PushPin, contentDescription = null) },
                 modifier = Modifier.clickable { onTogglePin(); onDismiss() },
@@ -259,7 +268,7 @@ fun AppActionSheet(
                 modifier = Modifier.clickable { onOpenAppInfo(); onDismiss() },
             )
             ListItem(
-                headlineContent = { Text("Hide from folders") },
+                headlineContent = { Text("Hide app") },
                 leadingContent = { Icon(Icons.Rounded.VisibilityOff, contentDescription = null) },
                 modifier = Modifier.clickable { onHideApp(); onDismiss() },
             )

@@ -1,46 +1,34 @@
-# Foldify — Smart Automatic App Folder Organizer for Android
+# Foldify — Clean Wallpaper Auto-Folder Home Screen for Android
 
-Foldify automatically discovers all installed apps on your Android device and organizes them by type into clean, ready-to-use folders—**without replacing your existing phone launcher**.
+Foldify automatically discovers every installed app on your Android phone and organizes them by type directly into frosted glass folders over your real phone wallpaper—**with zero duplicates, zero Accessibility permissions, and instant automatic sorting**.
 
 ## Download APK
 
-- **[Download Foldify-v1.1.0.apk](https://github.com/moalmayname/foldify/raw/main/releases/Foldify-v1.1.0.apk)** (Latest — includes **Motorola / Stock Launcher Real Home Screen Auto-Organizer**, Android 8.0 / API 26+)
-- Also available directly inside this repository at [`releases/Foldify-v1.1.0.apk`](releases/Foldify-v1.1.0.apk).
+- **[Download Foldify-v2.0.0.apk](https://github.com/moalmayname/foldify/raw/main/releases/Foldify-v2.0.0.apk)** (Latest — Clean Wallpaper Auto-Folder Home Screen, Android 8.0 / API 26+)
+- Also available directly inside this repository at [`releases/Foldify-v2.0.0.apk`](releases/Foldify-v2.0.0.apk).
 
-## Real Home Screen Auto-Organizer (Motorola / Launcher3 — Zero Duplicates)
+## Quick Setup (100% Safe & Reversible)
 
-1. Open **Foldify** and tap **Organize Real Home Screen** at the top.
-2. On Android 13+, tap **1. App Info** → top-right `⋮` menu → **Allow restricted settings** (required once for sideloaded APKs).
-3. Tap **2. Accessibility** → enable **Foldify Home Auto-Organizer**.
-4. Tap **Preview Scan** first to inspect what Foldify sees on your Motorola home pages without moving anything, then tap **Organize Now** to automatically drag loose apps directly into real named Motorola folders so the loose icons disappear!
+1. Download and install `Foldify-v2.0.0.apk`.
+2. Open **Foldify** — all your apps are already auto-sorted into category folders over your real wallpaper!
+3. Tap **Set** on the top **"Set Foldify as Home Screen"** banner (opens Android's **Default Home app** picker) and choose **Foldify**.
+   *(You can switch back to Motorola App Launcher anytime in Settings → Apps → Default apps → Home app—your original layout stays untouched.)*
 
 ## Key Features
 
-- **Instant Automatic App Categorization** (`AppCategorizer`):
-  - **Layer 1 (Known App Registry):** Instantly recognizes popular global and regional apps (Social & Chat, Media & Video, Games, Work & Docs, AI & Smart Tools, Finance & Banking, Shopping, Photo & Design, Travel & Maps, News & Books, Health & Fitness, Utilities & System).
-  - **Layer 2 (Android OS Category API):** Uses `ApplicationInfo.category` and legacy game flags.
-  - **Layer 3 (Smart Keyword Heuristics):** Analyzes package names and app labels to classify unfamiliar or regional apps automatically.
-- **Keep Your Existing Launcher — Put Folders Directly on Your Home Screen:**
-  - **1-Tap Pinned Folder Icons:** Tap the pin button on any folder to place a native-looking folder icon (with a live 2×2 preview of the folder's top 4 apps) directly onto your current home screen. Tapping it opens a fast floating folder popup (`FolderPopupActivity`) right over your wallpaper.
-  - **Resizable Home Screen Folder Widgets:** Long-press your home screen → **Widgets** → **Foldify → Smart App Folder** to display any auto-organized folder right on your home screen with 1-tap app launching.
+- **Real Wallpaper Home Screen & Floating Glass Folders:**
+  - Displays your real Android wallpaper with a live clock, date, frosted pill search bar, 3-column or 2-column auto-organized folders with live 2×2 app icon previews, and smooth floating folder popups.
+- **Zero Duplicates:**
+  - Essential apps (**Phone**, **Messages**, **Browser**, **Camera**) automatically sit in the frosted bottom dock and are excluded from the folder grid by default so every app appears in **exactly one place**.
+- **3-Layer Offline Categorization (English, Arabic, Motorola & Regional Apps):**
+  - Automatically classifies apps into **Social & Chat**, **Media & Video**, **Games**, **Work & Docs**, **AI & Smart Tools**, **Finance & Banking**, **Shopping**, **Photo & Design**, **Travel & Maps**, **News & Books**, **Health & Fitness**, and **Utilities & System**—including Arabic app names, Motorola built-ins, and Yemen/MENA regional apps.
 - **Full Manual Control + Live Auto-Sorting:**
-  - Create custom folders with custom colors and icons.
-  - Rename or restyle any auto-generated folder.
-  - Long-press any app to move it to another folder, pin it to Favorites, hide it, view Android App Info, or uninstall it.
-  - Automatically detects newly installed or uninstalled apps via `PackageChangeReceiver` and sorts them into the right folder while keeping your manual edits intact.
+  - Long-press any app to move it to another folder, pin/remove from the Bottom Dock, pin to top of folder, view App Info, hide, or uninstall.
+  - Create custom folders with custom colors and icons, or rename/recolor any auto-folder.
+  - Automatically sorts newly installed apps into the right folder immediately via `PackageChangeReceiver`.
 
-## Build & Install
-
-Requirements: Android Studio Ladybug+ (or JDK 17+ & Android SDK 35), Android 8.0 (API 26) or newer.
+## Build from Source
 
 ```bash
 ./gradlew testDebugUnitTest assembleDebug
-```
-
-The debug APK is generated at:
-`app/build/outputs/apk/debug/app-debug.apk`
-
-Install onto a connected Android phone via ADB:
-```bash
-adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```

@@ -263,6 +263,19 @@ object AppCategorizer {
         "com.HoYoverse." to AppCategory.GAMES,
         "com.microsoft.office." to AppCategory.PRODUCTIVITY,
         "com.adobe.creativeapps." to AppCategory.PHOTO_DESIGN,
+        // Motorola built-in apps
+        "com.motorola.camera" to AppCategory.PHOTO_DESIGN,
+        "com.motorola.motocamera" to AppCategory.PHOTO_DESIGN,
+        "com.motorola.fmplayer" to AppCategory.MEDIA,
+        "com.motorola.dolby" to AppCategory.MEDIA,
+        "com.motorola.gamemode" to AppCategory.GAMES,
+        "com.motorola.timeweatherwidget" to AppCategory.TRAVEL_MAPS,
+        "com.motorola.audiorecorder" to AppCategory.UTILITIES,
+        "com.motorola.moto" to AppCategory.UTILITIES,
+        "com.motorola.help" to AppCategory.UTILITIES,
+        "com.motorola.spaces" to AppCategory.UTILITIES,
+        "com.motorola.securefolder" to AppCategory.UTILITIES,
+        "com.motorola.readyfor" to AppCategory.UTILITIES,
     )
 
     private val keywordRules: List<Pair<AppCategory, List<String>>> = listOf(
@@ -270,56 +283,70 @@ object AppCategorizer {
             "game", "gaming", "arcade", "puzzle", "chess", "sudoku", "solitaire",
             "racing", "shooter", "craft", "clash", "casino", "poker", "brawl",
             "royale", "quest", "rpg", "tycoon", "simulator", "soccer", "football",
+            "لعبة", "ألعاب", "العاب", "شطرنج", "لعب", "كلاش", "ببجي",
         ),
         AppCategory.FINANCE to listOf(
             "bank", "banking", "wallet", "pay", "finance", "credit", "debit",
             "money", "crypto", "bitcoin", "trading", "invest", "stock", "forex",
             "budget", "expense", "invoice", "remit", "cash", "loan", "insurance",
+            "kuraimi", "jawali", "floosak", "onecash", "jaib", "mfloos", "tadhamon",
+            "بنك", "مصرف", "محفظة", "كريمي", "جوالي", "فلوسك", "جيب", "ون كاش",
+            "حوالة", "صرافة", "دفع", "رصيد", "تضامن",
         ),
         AppCategory.SOCIAL to listOf(
             "chat", "messenger", "social", "dating", "call", "dialer", "contact",
             "sms", "mms", "message", "forum", "community", "meet",
+            "واتساب", "تليجرام", "رسائل", "هاتف", "اتصال", "جهات الاتصال", "دردشة",
         ),
         AppCategory.AI_TOOLS to listOf(
             "chatgpt", "openai", "claude", "gemini", "copilot", "perplexity",
             "translate", "translator", "dictionary", "ai ", " llm", "assistant",
             "learn", "course", "study", "flashcard", "tutor", "academy",
+            "ترجمة", "مترجم", "قاموس", "تعلم", "ذكاء",
         ),
         AppCategory.SHOPPING to listOf(
             "shop", "shopping", "store", "mall", "market", "mart", "cart",
             "deal", "coupon", "delivery", "food", "eats", "grocery", "fashion",
-            "order", "boutique", "buy",
+            "order", "boutique", "buy", "haraj", "opensooq", "souq",
+            "تسوق", "متجر", "سوق", "توصيل", "مطاعم", "طعام", "حراج", "طلبات",
         ),
         AppCategory.MEDIA to listOf(
             "music", "video", "player", "stream", "radio", "podcast", "audio",
             "tv", "movie", "cinema", "anime", "karaoke", "mp3", "sound", "fm",
             "tube", "iptv", "equalizer",
+            "موسيقى", "فيديو", "أفلام", "راديو", "صوت", "مشغل", "انمي", "شاهد",
         ),
         AppCategory.PHOTO_DESIGN to listOf(
             "camera", "photo", "gallery", "collage", "filter", "selfie", "draw",
             "paint", "sketch", "design", "edit", "editor", "studio", "wallpaper",
             "sticker", "gif", "meme", "lightroom", "photoshop",
+            "كاميرا", "صور", "معرض", "تصميم", "تعديل", "خلفيات",
         ),
         AppCategory.TRAVEL_MAPS to listOf(
             "map", "maps", "gps", "nav", "navigation", "taxi", "ride", "flight",
             "airline", "hotel", "travel", "trip", "transit", "bus", "train",
             "metro", "parking", "compass", "weather", "forecast",
+            "خرائط", "طقس", "الطقس", "سفر", "طيران", "فنادق", "تاكسي", "مواصلات",
         ),
         AppCategory.PRODUCTIVITY to listOf(
             "mail", "email", "office", "doc", "docs", "sheet", "slide", "pdf",
             "scan", "scanner", "note", "notes", "memo", "todo", "task", "calendar",
             "schedule", "drive", "cloud", "workspace", "meet", "zoom", "crm",
             "code", "git", "jira", "slack", "notion", "sign",
+            "بريد", "ملاحظات", "تقويم", "مستندات", "ملف pdf", "مهام", "ماسح",
         ),
         AppCategory.READING_NEWS to listOf(
             "news", "book", "books", "ebook", "reader", "manga", "comic",
             "novel", "quran", "bible", "article", "magazine", "journal", "rss",
-            "wiki", "press", "times", "daily",
+            "wiki", "press", "times", "daily", "athan", "adhan", "qibla", "muslim",
+            "أخبار", "اخبار", "قرآن", "القرآن", "قران", "أذكار", "اذكار", "صلاة",
+            "أذان", "قبلة", "كتب", "كتاب", "قراءة", "روايات", "مصحف",
         ),
         AppCategory.HEALTH_FITNESS to listOf(
             "health", "fitness", "workout", "gym", "run", "running", "step",
             "pedometer", "calorie", "diet", "yoga", "meditat", "sleep", "medical",
             "doctor", "pharmacy", "heart", "cycle", "water",
+            "صحة", "رياضة", "تمارين", "طبيب", "صيدلية", "لياقة", "خطوات",
         ),
         AppCategory.UTILITIES to listOf(
             "browser", "vpn", "proxy", "calc", "calculator", "clock", "alarm",
@@ -328,6 +355,9 @@ object AppCategorizer {
             "password", "vault", "authenticator", "settings", "keyboard", "backup",
             "zip", "rar", "speedtest", "remote", "printer", "mirror", "cast",
             "recorder", "voice", "compass", "level", "ruler", "unit", "converter",
+            "yemenmobile", "sabafon", "mtn", "telecom", "sim",
+            "إعدادات", "الاعدادات", "ملفات", "حاسبة", "ساعة", "منبه", "متصفح",
+            "مسجل", "بوصلة", "كشاف", "تنظيف", "يمن موبايل", "سبأفون", "اتصالات",
         ),
     )
 
@@ -349,13 +379,13 @@ object AppCategorizer {
         val osMapped = mapOsCategory(app.osCategory)
 
         // For well-defined OS categories, prefer them unless a strong specialized heuristic
-        // (like Finance, Shopping, or AI Tools, which Android's ApplicationInfo.category lacks!)
-        // matches cleanly.
+        // (like Finance, Shopping, AI Tools, or Health/Reading) matches cleanly.
         val heuristic = classifyByKeywords(app.packageName, app.label)
         if (heuristic == AppCategory.FINANCE ||
             heuristic == AppCategory.SHOPPING ||
             heuristic == AppCategory.AI_TOOLS ||
-            heuristic == AppCategory.HEALTH_FITNESS
+            heuristic == AppCategory.HEALTH_FITNESS ||
+            heuristic == AppCategory.READING_NEWS
         ) {
             return heuristic
         }
@@ -397,10 +427,10 @@ object AppCategorizer {
         for ((category, keywords) in keywordRules) {
             for (keyword in keywords) {
                 val trimmed = keyword.trim()
-                if (keyword.startsWith(" ") || keyword.endsWith(" ")) {
-                    if (combinedLabel.contains(keyword)) return category
+                if (keyword.startsWith(" ") || keyword.endsWith(" ") || trimmed.contains(" ")) {
+                    if (combinedLabel.contains(trimmed)) return category
                 } else if (tokens.any { token ->
-                        token == trimmed || (trimmed.length >= 4 && token.contains(trimmed))
+                        token == trimmed || (trimmed.length >= 3 && token.contains(trimmed))
                     }
                 ) {
                     return category
@@ -414,7 +444,7 @@ object AppCategorizer {
         return text
             .replace(Regex("([a-z])([A-Z])"), "$1 $2")
             .lowercase()
-            .split(Regex("[^a-z0-9]+"))
+            .split(Regex("[^\\p{L}\\p{Nd}]+"))
             .filter { it.length >= 2 }
     }
 }

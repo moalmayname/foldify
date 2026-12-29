@@ -22,6 +22,7 @@ data class FolderUiSnapshot(
     val isLoading: Boolean = true,
     val allInstalledApps: List<InstalledApp> = emptyList(),
     val config: FolderConfigState = FolderConfigState(),
+    val dockApps: List<InstalledApp> = emptyList(),
     val resolvedFolders: List<ResolvedFolder> = emptyList(),
     val hiddenApps: List<InstalledApp> = emptyList(),
 )
@@ -61,9 +62,6 @@ class FolderRepository(
         snapshot
     }
 
-    /**
-     * Synchronous snapshot loader for Home Screen Widgets and Popup overlays.
-     */
     fun loadSnapshotSync(): FolderUiSnapshot {
         val config = FolderOrganizer.ensureDefaultFolders(readConfigFromDisk())
         val installed = scanner.scanLaunchableApps()
@@ -72,14 +70,21 @@ class FolderRepository(
         return snapshot
     }
 
-    fun getResolvedFolderSync(folderId: String): ResolvedFolder? {
-        val current = _state.value
-        val snapshot = if (current.isLoading) loadSnapshotSync() else current
-        return snapshot.resolvedFolders.find { it.folder.id == folderId }
-    }
-
     fun moveApp(packageName: String, targetFolderId: String) {
         updateConfig { FolderOrganizer.moveApp(it, packageName, targetFolderId) }
+    }
+
+    fun toggleDock(packageName: String) {
+        val installed = _state.value.allInstalledApps
+        updateConfig { FolderOrganizer.toggleDock(it, installed, packageName) }
+    }
+
+    fun setHideDockFromFolders(hide: Boolean) {
+        updateConfig { FolderOrganizer.setHideDockFromFolders(it, hide) }
+    }
+
+    fun setFolderColumns(columns: Int) {
+        updateConfig { FolderOrganizer.setFolderColumns(it, columns) }
     }
 
     fun togglePin(packageName: String) {
@@ -135,11 +140,18 @@ class FolderRepository(
         installed: List<InstalledApp>,
         config: FolderConfigState,
     ): FolderUiSnapshot {
+        val dockApps = FolderOrganizer.resolveDockApps(installed, config)
+        val dockExclusions = if (config.hideDockAppsFromFolders) {
+            dockApps.map { it.packageName }.toSet()
+        } else {
+            emptySet()
+        }
         return FolderUiSnapshot(
             isLoading = false,
             allInstalledApps = installed,
             config = config,
-            resolvedFolders = FolderOrganizer.resolveFolders(installed, config),
+            dockApps = dockApps,
+            resolvedFolders = FolderOrganizer.resolveFolders(installed, config, dockExclusions),
             hiddenApps = FolderOrganizer.resolveHiddenApps(installed, config),
         )
     }
